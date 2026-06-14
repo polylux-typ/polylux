@@ -1,13 +1,12 @@
 [book]
 authors = ["Andreas Kröpelin"]
 language = "en"
-multilingual = false
 src = "src"
-theme = "theme"
 title = "Polylux"
 
 [output.html]
 site-url = "/polylux/book/"
+theme = "theme"
 
 [output.html.code.hidelines]
 typ = "~"
