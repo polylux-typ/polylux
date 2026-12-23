@@ -250,32 +250,41 @@ fn main() -> miette::Result<()> {
 
     // dbg!(filename);
 
+    let args: Vec<_> = args
+        .into_iter()
+        .flat_map(|arg| {
+            if arg == filename {
+                vec!["--in".to_owned(), arg]
+            } else {
+                vec![arg]
+            }
+        })
+        .collect();
+
     let query_output = Command::new("typst")
-        .arg("query")
+        .arg("eval")
+        .arg(r#"query(<pdfpc>).map(it => it.at("value"))"#)
         .args(args)
-        .arg("--field")
-        .arg("value")
-        .arg("<pdfpc>")
         .output()
         .into_diagnostic()
-        .wrap_err("typst query failed.")?;
+        .wrap_err("typst eval failed.")?;
     let query_str = String::from_utf8(query_output.stdout)
         .into_diagnostic()
-        .wrap_err("typst query produced invalid UTF-8 data.")?;
+        .wrap_err("typst eval produced invalid UTF-8 data.")?;
 
     if query_str.is_empty() {
         let query_errstr = String::from_utf8(query_output.stderr)
             .into_diagnostic()
-            .wrap_err("typst query produced invalid UTF-8 on stderr.")?;
+            .wrap_err("typst eval produced invalid UTF-8 on stderr.")?;
         miette::bail!(miette::diagnostic!(
             help = query_errstr,
-            "typst query did not produce any output."
+            "typst eval did not produce any output."
         ))
     }
 
     let query: TypstQueryOutput = serde_json::from_str(&query_str)
         .into_diagnostic()
-        .wrap_err("Failed to parse JSON produced by typst query.")?;
+        .wrap_err("Failed to parse JSON produced by typst eval.")?;
 
     let pdfpc = Pdfpc::try_from(query).wrap_err("Failed to construct pdfpc data")?;
 
